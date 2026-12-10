@@ -6,6 +6,7 @@ tokentax bench          # rerun the full FLORES study + charts
 import argparse
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from . import tokenizers
 
@@ -37,15 +38,39 @@ def read_file(path: Path, parser: argparse.ArgumentParser) -> str:
         parser.error(f"could not read {path} as UTF-8: {exc}")
 
 
+def _bench() -> None:
+    from . import measure, plots
+
+    csv = Path("results/results.csv")
+    artifacts = (
+        csv,
+        csv.with_name("heatmap.png"),
+        csv.with_name("by_tokenizer.png"),
+        Path("docs/results.json"),
+        Path("docs/sample.json"),
+    )
+    try:
+        # Stage on the destination filesystem, and publish only after generation succeeds.
+        with TemporaryDirectory(prefix=".tokentax-bench-", dir=".") as staging:
+            stage = Path(staging)
+            measure.run(stage / csv, strict=True)
+            plots.main(stage / csv, docs_dir=stage / "docs")
+            if not all((stage / artifact).is_file() for artifact in artifacts):
+                raise RuntimeError("one or more benchmark artifacts are missing")
+            for parent in {artifact.parent for artifact in artifacts}:
+                parent.mkdir(exist_ok=True)
+            for artifact in artifacts:
+                (stage / artifact).replace(artifact)
+    except (OSError, RuntimeError) as exc:
+        raise SystemExit(f"benchmark failed: {exc}") from None
+
+    print(f"wrote {csv}, charts in {csv.parent}/, and JSON files in docs/")
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["bench"]:
-        from . import measure, plots
-
-        csv = Path("results/results.csv")
-        measure.run(csv)
-        plots.main(csv)
-        print(f"wrote {csv}, charts in {csv.parent}/, docs/results.json")
+        _bench()
         return
 
     p = argparse.ArgumentParser(prog="tokentax", description="Count tokens for your text across LLM tokenizers.")
