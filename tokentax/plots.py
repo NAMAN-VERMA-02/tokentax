@@ -26,6 +26,18 @@ def indic_mean(df: pd.DataFrame) -> pd.Series:
     return rows.groupby("tokenizer").tax.mean().sort_values()
 
 
+def common_indic_mean(df: pd.DataFrame) -> tuple[pd.Series, int]:
+    """Rank tokenizers on the same complete, non-lossy language set."""
+    rows = df[df.language.isin(INDIC)]
+    rows = rows.assign(tax=rows.tax.where(rows.unk_rate <= LOSSY))
+    shared = (
+        rows.pivot(index="language", columns="tokenizer", values="tax")
+        .reindex(columns=df.tokenizer.unique())
+        .dropna()
+    )
+    return shared.mean().dropna().sort_values(), len(shared)
+
+
 def heatmap(df: pd.DataFrame, out: Path):
     order_t = indic_mean(df).index.tolist()
     order_l = df[df.language != "English"].groupby("language").tax.median().sort_values().index.tolist()
@@ -57,22 +69,28 @@ def heatmap(df: pd.DataFrame, out: Path):
 
 
 def bars(df: pd.DataFrame, out: Path):
-    m = indic_mean(df)
+    m, n = common_indic_mean(df)
     fig, ax = plt.subplots(figsize=(8, 4.2), facecolor=SURFACE)
     ax.set_facecolor(SURFACE)
-    ax.barh(m.index, m.values, color="#2a78d6", height=0.6)
-    for y, v in enumerate(m.values):
-        ax.text(v + 0.08, y, f"{v:.2f}x", va="center", color=INK, fontsize=9)
-    ax.invert_yaxis()  # best on top
-    ax.axvline(1, color=INK2, lw=1, ls=":")
-    ax.set_xlabel("average token tax over 12 Indian languages (lower is better)", color=INK2)
-    ax.tick_params(colors=INK, length=0)
-    for s in ["top", "right", "left"]:
-        ax.spines[s].set_visible(False)
-    ax.spines["bottom"].set_color(INK2)
-    ax.set_title("Which tokenizer charges Indian languages the least?", loc="left", color=INK, fontsize=12)
-    fig.text(0.01, 0.01, f"Cells with over {LOSSY:.0%} [UNK] tokens are left out (mBERT on Odia). Dotted line = English.",
-             color=INK2, fontsize=8)
+    ax.set_title("Which tokenizer has the lowest tax on the shared language set?",
+                 loc="left", color=INK, fontsize=12, pad=12)
+    if n == 0:
+        ax.set_axis_off()
+        ax.text(0.5, 0.5, "No comparable languages across all tokenizers.",
+                ha="center", va="center", transform=ax.transAxes, color=INK2)
+    else:
+        ax.barh(m.index, m.values, color="#2a78d6", height=0.6)
+        for y, v in enumerate(m.values):
+            ax.text(v + 0.08, y, f"{v:.2f}x", va="center", color=INK, fontsize=9)
+        ax.invert_yaxis()  # best on top
+        ax.axvline(1, color=INK2, lw=1, ls=":")
+        ax.set_xlabel(f"Mean token tax over the same {n} Indian languages (lower is better)", color=INK2)
+        ax.tick_params(colors=INK, length=0)
+        for side in ["top", "right", "left"]:
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color(INK2)
+        fig.text(0.01, 0.01, f"Languages with missing results or over {LOSSY:.0%} [UNK] for any tokenizer "
+                 "are excluded for all. Dotted line = English.", color=INK2, fontsize=8)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(out, dpi=150, facecolor=SURFACE)
     plt.close(fig)

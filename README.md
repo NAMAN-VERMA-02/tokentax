@@ -22,7 +22,9 @@ All numbers come from [`results/results.csv`](results/results.csv) (FLORES-200 `
 6. **Romanized Hindi costs about 2× on every tokenizer (1.88–2.30).** For old tokenizers this is cheaper than Devanagari (GPT-4: 2.13× vs 4.76×). For GPT-4o and Sarvam-1 it is more expensive than the native script. Typing Hinglish only saves money on tokenizers that never learned Devanagari.
 7. **A "cheap" result can be lost text.** mBERT scores Odia at 0.78×, cheaper than English, because 86% of its Odia tokens are `[UNK]`: the text was thrown away. tokentax tracks the `[UNK]` rate for every cell and flags this (dashed cells, `*` in the chart).
 
-![average tax per tokenizer](results/by_tokenizer.png)
+![Average token tax per tokenizer on the shared language set](results/by_tokenizer.png)
+
+The bar chart averages the same languages for every tokenizer. A language is excluded from every bar if any tokenizer has a missing result or more than 5% `[UNK]` tokens for it. The heatmap still shows those cells.
 
 Every tax has a 95% bootstrap interval (resampling sentences, 1000 draws); the widest interval in the whole table spans 0.34×. The differences above are far bigger than the noise.
 
