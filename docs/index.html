@@ -378,7 +378,9 @@ function drawHero() {
     ? `${short(hTok)} reads only <em>${tl.length - lost}</em> of these ${tl.length} tokens. The rest is <em>unknown</em>.`
     : x >= 1.05
       ? `In ${hLang}, ${short(hTok)} needs <em>${x.toFixed(1)}×</em> the tokens of English.`
-      : `In ${hLang}, ${short(hTok)} needs about the <em>same</em> tokens as English.`;
+      : x <= 0.95
+        ? `In ${hLang}, ${short(hTok)} needs <em>${Math.round((1 - x) * 100)}% fewer</em> tokens than English.`
+        : `In ${hLang}, ${short(hTok)} needs about the <em>same</em> tokens as English.`;
 }
 
 /* ---------- findings ---------- */
