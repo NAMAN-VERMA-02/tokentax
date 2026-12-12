@@ -52,7 +52,7 @@ def utf8_bytes(sentences: list[str]) -> int:
     return sum(len(s.encode("utf-8")) for s in sentences)
 
 
-def run(out: Path, tokenizer_names=None, languages=None) -> list[dict]:
+def run(out: Path, tokenizer_names=None, languages=None, *, strict: bool = False) -> list[dict]:
     tokenizer_names = tokenizer_names or list(tokenizers.TOKENIZERS)
     languages = languages or list(data.LANGUAGES)
     texts = {lang: data.load(data.LANGUAGES[lang]) for lang in languages + [BASELINE]}
@@ -62,7 +62,9 @@ def run(out: Path, tokenizer_names=None, languages=None) -> list[dict]:
     for tname in tokenizer_names:
         try:
             tok = tokenizers.get(tname)
-        except Exception as e:  # a missing/renamed HF repo should not kill the whole study
+        except Exception as e:
+            if strict:
+                raise RuntimeError(f"could not load tokenizer {tname}: {e}") from e
             print(f"skip {tname}: {e}", file=sys.stderr)
             continue
         base = token_counts(tok.encode, texts[BASELINE])
@@ -84,6 +86,8 @@ def run(out: Path, tokenizer_names=None, languages=None) -> list[dict]:
             })
         print(f"done {tname}", file=sys.stderr)
 
+    if not rows:
+        raise RuntimeError("no tokenizers produced results; no CSV was written")
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))

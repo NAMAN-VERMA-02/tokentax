@@ -100,12 +100,12 @@ def export_sample(out: Path, index: int = SAMPLE):
                    encoding="utf-8")
 
 
-def main(csv=Path("results/results.csv")):
+def main(csv=Path("results/results.csv"), *, docs_dir=Path("docs")):
     df = pd.read_csv(csv)
     heatmap(df, csv.parent / "heatmap.png")
     bars(df, csv.parent / "by_tokenizer.png")
-    export_json(df, Path("docs/results.json"))
-    export_sample(Path("docs/sample.json"))
+    export_json(df, docs_dir / "results.json")
+    export_sample(docs_dir / "sample.json")
 
 
 if __name__ == "__main__":
