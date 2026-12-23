@@ -19,7 +19,7 @@ All numbers come from [`results/results.csv`](results/results.csv) (FLORES-200 `
 3. **Odia is the most expensive language almost everywhere.** It costs 12.9× on Mistral Nemo, 12.4× on Phi-4 and GPT-4, 12.2× on Llama 3 and 9.7× on Qwen 2.5. Only Sarvam-1 (1.46×) prices it like the other Indian languages.
 4. **An Indic-trained tokenizer wins on its own languages and loses everywhere else.** Sarvam-1 averages 1.24× on the 10 Indian languages it was built for (never above 1.47×). It charges 7.39× on Urdu and 2.92× on Assamese (neither is in its supported list), 3.82× on Chinese, and its English also takes 17% more tokens than GPT-4o's. A low *tax* alone does not mean a cheap tokenizer.
 5. **Bigger vocabulary ≠ fairer.** Across tokenizers, vocabulary size and average Indic tax have a Spearman correlation of −0.15. What matters is which languages the vocabulary was trained on, not how big it is.
-6. **Romanized Hindi costs about 2× on every tokenizer (1.88–2.30).** For old tokenizers this is cheaper than Devanagari (GPT-4: 2.13× vs 4.76×). For GPT-4o and Sarvam-1 it is more expensive than the native script. Typing Hinglish only saves money on tokenizers that never learned Devanagari.
+6. **Corrected on 2026-12-23: Hinglish as people type it costs 1.31–1.66×, not about 2×.** The old finding used machine-transliterated text. On 9,325 Hinglish messages typed by people, GPT-4o needs 1.36×, *less* than its 1.57× for Devanagari. Sarvam-1 is the only tokenizer here where Hinglish still costs clearly more than Devanagari (1.66× vs 1.14×). The rules for this check were fixed before the run: [docs/hinglish-study.md](docs/hinglish-study.md).
 7. **A "cheap" result can be lost text.** mBERT scores Odia at 0.78×, cheaper than English, because 86% of its Odia tokens are `[UNK]`: the text was thrown away. tokentax tracks the `[UNK]` rate for every cell and flags this (dashed cells, `*` in the chart).
 
 ![Average token tax per tokenizer on the shared language set](results/by_tokenizer.png)
@@ -27,6 +27,12 @@ All numbers come from [`results/results.csv`](results/results.csv) (FLORES-200 `
 The bar chart averages the same languages for every tokenizer. A language is excluded from every bar if any tokenizer has a missing result or more than 5% `[UNK]` tokens for it. The heatmap still shows those cells.
 
 Every tax has a 95% bootstrap interval (resampling sentences, 1000 draws); the widest interval in the whole table spans 0.34×. The differences above are far bigger than the noise.
+
+### Checked by someone else
+
+On 8 December 2026 AIM Research published the [Indic Token Tax](https://aimresearch.co/benchmarks/indic-token-tax), measured with their own code on the same FLORES sentences. Two tokenizers appear in both studies, GPT-4o's and DeepSeek-V3's. All 24 language figures agree after rounding (largest difference 0.005×), and so does Hinglish on GPT-4o (1.36× in both).
+
+Their table covers newer models (GPT-6, Claude, Gemini, Llama 4) and rupee prices, so use it to choose a model. Use tokentax to measure **your own text**, to see confidence intervals, and to catch tokenizers that look cheap because they drop text.
 
 ## Try it on your own text
 
@@ -106,7 +112,7 @@ Then `tokentax bench` and open a PR with the new CSV. See [CONTRIBUTING.md](CONT
 ## Limitations
 
 - **FLORES is formal text** (Wikinews, Wikivoyage, Wikibooks). Chat messages, code-mixed text and social media will tokenize differently.
-- **Romanized Hindi is machine-transliterated** (ITRANS, lowercased). It keeps schwas real typists drop ("aba" for "ab"), so real Hinglish is probably a bit shorter.
+- **The "Hindi (romanized)" row in the charts is machine-transliterated** (ITRANS, lowercased) and overstates what typed Hinglish costs; see finding 6. Spelling explains only a small part of the gap: dropping the final "a" that people leave out ("aba" → "ab") takes GPT-4o from 1.91× to 1.82×. The rest comes from the text itself, which is chat with many English words in it.
 - **Tokens are not quality.** A tokenizer with a low tax can still sit in front of a model that writes poor Tamil.
 - **No prices.** Prices change every few months; token counts don't. Multiply by your provider's current price.
 - **Tokenizers, not models.** "Llama 3" means the tokenizer shared by Llama 3.x, loaded from an ungated mirror (`unsloth/Llama-3.2-1B`). The same goes for Gemma 2.

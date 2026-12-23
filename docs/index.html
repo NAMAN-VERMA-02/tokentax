@@ -259,10 +259,10 @@ footer p { margin: 0 0 8px; }
   </article>
 
   <article class="chapter" aria-labelledby="f5">
-    <h2 id="f5">Typing Hinglish only helps on old tokenizers</h2>
-    <p>Written in Latin letters, Hindi costs about the same on every tokenizer, between <b data-c="romanMin"></b> and <b data-c="romanMax"></b>. On GPT-4 that is cheaper than Devanagari (<b data-n="GPT-4 (cl100k)|Hindi (romanized)|tax"></b> vs <b data-n="GPT-4 (cl100k)|Hindi|tax"></b>). On GPT-4o it is more expensive (<b data-n="GPT-4o (o200k)|Hindi (romanized)|tax"></b> vs <b data-n="GPT-4o (o200k)|Hindi|tax"></b>). The romanized text here is machine-transliterated, so real typing may come out a little shorter.</p>
+    <h2 id="f5">Real Hinglish is cheaper than we first said</h2>
+    <p>An earlier version of this page said Hinglish costs about 2× on every tokenizer and more than Devanagari on GPT-4o. That used Hindi romanized by a program. On 9,325 messages typed by people, GPT-4o needs <b>1.36×</b> English, less than its <b data-n="GPT-4o (o200k)|Hindi|tax"></b> for Devanagari. Only Sarvam-1, which was built for Indian scripts, still charges clearly more for Hinglish (<b>1.66×</b> vs <b data-n="Sarvam-1|Hindi|tax"></b>). The typed text is chat with many English words in it, so formal Hindi may cost more. <a href="https://github.com/NAMAN-VERMA-02/tokentax/blob/main/docs/hinglish-study.md">How we checked</a>.</p>
     <figure><div class="mini" data-mini='[["देवनागरी, GPT-4","GPT-4 (cl100k)","Hindi"],["roman, GPT-4","GPT-4 (cl100k)","Hindi (romanized)"],["देवनागरी, GPT-4o","GPT-4o (o200k)","Hindi"],["roman, GPT-4o","GPT-4o (o200k)","Hindi (romanized)"]]'></div>
-      <figcaption>The same Hindi sentence in two scripts, on two tokenizers.</figcaption></figure>
+      <figcaption>One formal sentence, romanized by a program: the case where Latin letters do cost more on GPT-4o.</figcaption></figure>
   </article>
 
   <article class="chapter" aria-labelledby="f6">
@@ -312,7 +312,7 @@ tokentax "मेरा नाम नमन है" --vs "my name is naman"</pre>
 <footer>
   <div class="wrap">
     <div><h4>Method</h4><p>Token counts come from each tokenizer's own files: tiktoken, or a Hugging Face <code>tokenizer.json</code>. Special tokens are not counted. Tax = total tokens in a language ÷ total tokens in English, over 1,012 parallel sentences, with a 1000-draw bootstrap interval.</p></div>
-    <div><h4>Limits</h4><p>FLORES is formal text. Romanized Hindi is machine-transliterated. Fewer tokens does not mean a better model, and prices change, so we report tokens, not rupees.</p></div>
+    <div><h4>Limits</h4><p>FLORES is formal text. The romanized Hindi row is machine-transliterated and overstates typed Hinglish. Fewer tokens does not mean a better model, and prices change, so we report tokens, not rupees.</p></div>
     <div><h4>Credits</h4><p>Data: FLORES-200 by Meta, CC BY-SA 4.0. Related work: Petrov et al. 2023, and <a href="https://github.com/Shreyaskc/token-tax">Shreyaskc/token-tax</a>. Code is MIT-licensed, on <a href="https://github.com/NAMAN-VERMA-02/tokentax">GitHub</a>.</p></div>
   </div>
 </footer>
@@ -395,13 +395,10 @@ function fillNumbers() {
     el.textContent = fmt[m](at[l + "|" + t][m]);
   });
   const home = ["Hindi","Bengali","Marathi","Gujarati","Punjabi","Odia","Tamil","Telugu","Kannada","Malayalam"];
-  const roman = R.rows.filter(r => r.language === "Hindi (romanized)").map(r => r.tax);
   const enTok = t => at["English|" + t].tokens;
   const c = {
     sarvamHome: fmt.tax(home.reduce((s, l) => s + at[l + "|Sarvam-1"].tax, 0) / home.length),
     sarvamEn: Math.round((enTok("Sarvam-1") / enTok("GPT-4o (o200k)") - 1) * 100) + "%",
-    romanMin: fmt.tax(Math.min(...roman)),
-    romanMax: fmt.tax(Math.max(...roman)),
     mbertUnk: Math.round(at["Odia|mBERT"].unk_rate * 100) + "%",
   };
   document.querySelectorAll("[data-c]").forEach(el => el.textContent = c[el.dataset.c]);
