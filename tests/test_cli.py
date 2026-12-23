@@ -69,3 +69,18 @@ def test_invalid_utf8_file_reports_the_source(tmp_path, capsys):
         cli.main(["-f", str(bad_file)])
     assert error.value.code == 2
     assert f"could not read {bad_file} as UTF-8" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("args", "columns", "values"),
+    [
+        ([], ["tokens"], ["4"]),
+        (["--vs", "ab"], ["tokens", "vs", "tax"], ["4", "2", "2.00x"]),
+        (["--vs", ""], ["tokens", "vs", "tax"], ["4", "0", "-"]),
+    ],
+)
+def test_table_output(inputs, capsys, args, columns, values):
+    cli.main(["abcd", "-t", "gpt-4o", *args])
+    header, row = capsys.readouterr().out.splitlines()
+    assert header.split() == ["tokenizer", *columns]
+    assert row.split() == [*cli.resolve("gpt-4o").split(), *values]
