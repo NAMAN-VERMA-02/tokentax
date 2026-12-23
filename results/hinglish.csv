@@ -1,0 +1,41 @@
+tokenizer,text,pairs,tax,ci_low,ci_high
+GPT-4 (cl100k),typed by people (chat),9325,1.4623,1.4532,1.4719
+GPT-4 (cl100k),"machine, final a dropped (FLORES)",1012,2.0028,1.9792,2.0234
+GPT-4 (cl100k),"machine, as in finding 6 (FLORES)",1012,2.1261,2.1014,2.1487
+GPT-4 (cl100k),Devanagari (FLORES),1012,4.7592,4.7025,4.8117
+GPT-4o (o200k),typed by people (chat),9325,1.3581,1.3496,1.3671
+GPT-4o (o200k),"machine, final a dropped (FLORES)",1012,1.8238,1.8037,1.8421
+GPT-4o (o200k),"machine, as in finding 6 (FLORES)",1012,1.9114,1.8897,1.9307
+GPT-4o (o200k),Devanagari (FLORES),1012,1.5738,1.5585,1.5888
+Llama 3,typed by people (chat),9325,1.4491,1.4402,1.4587
+Llama 3,"machine, final a dropped (FLORES)",1012,1.9738,1.9515,1.9937
+Llama 3,"machine, as in finding 6 (FLORES)",1012,2.0929,2.0684,2.1142
+Llama 3,Devanagari (FLORES),1012,2.5221,2.4933,2.548
+Gemma 2,typed by people (chat),9325,1.3085,1.3004,1.3172
+Gemma 2,"machine, final a dropped (FLORES)",1012,1.8334,1.8131,1.8526
+Gemma 2,"machine, as in finding 6 (FLORES)",1012,1.9323,1.9121,1.9528
+Gemma 2,Devanagari (FLORES),1012,1.8637,1.8438,1.8814
+Qwen 2.5,typed by people (chat),9325,1.4581,1.4489,1.4676
+Qwen 2.5,"machine, final a dropped (FLORES)",1012,1.9851,1.9609,2.0061
+Qwen 2.5,"machine, as in finding 6 (FLORES)",1012,2.1043,2.0794,2.1272
+Qwen 2.5,Devanagari (FLORES),1012,4.416,4.3615,4.4682
+DeepSeek-V3,typed by people (chat),9325,1.4443,1.4352,1.4539
+DeepSeek-V3,"machine, final a dropped (FLORES)",1012,1.9776,1.9553,1.9969
+DeepSeek-V3,"machine, as in finding 6 (FLORES)",1012,2.0919,2.0687,2.1131
+DeepSeek-V3,Devanagari (FLORES),1012,2.7953,2.7641,2.8234
+Mistral Nemo,typed by people (chat),9325,1.4125,1.4035,1.4222
+Mistral Nemo,"machine, final a dropped (FLORES)",1012,1.8984,1.8764,1.9184
+Mistral Nemo,"machine, as in finding 6 (FLORES)",1012,2.0113,1.9886,2.0324
+Mistral Nemo,Devanagari (FLORES),1012,1.7969,1.7789,1.8152
+Phi-4,typed by people (chat),9325,1.4623,1.4532,1.4719
+Phi-4,"machine, final a dropped (FLORES)",1012,2.0028,1.9792,2.0234
+Phi-4,"machine, as in finding 6 (FLORES)",1012,2.1261,2.1014,2.1487
+Phi-4,Devanagari (FLORES),1012,4.7592,4.7025,4.8117
+Sarvam-1,typed by people (chat),9325,1.6568,1.6462,1.6685
+Sarvam-1,"machine, final a dropped (FLORES)",1012,2.1744,2.1481,2.2009
+Sarvam-1,"machine, as in finding 6 (FLORES)",1012,2.2978,2.2698,2.3246
+Sarvam-1,Devanagari (FLORES),1012,1.1442,1.1325,1.155
+mBERT,typed by people (chat),9325,1.3839,1.3754,1.3939
+mBERT,"machine, final a dropped (FLORES)",1012,1.8313,1.8123,1.8493
+mBERT,"machine, as in finding 6 (FLORES)",1012,1.8817,1.8617,1.9008
+mBERT,Devanagari (FLORES),1012,1.7637,1.7445,1.7825
