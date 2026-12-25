@@ -39,6 +39,15 @@ def read_file(path: Path, parser: argparse.ArgumentParser) -> str:
         parser.error(f"could not read {path} as UTF-8: {exc}")
 
 
+def read_stdin(parser: argparse.ArgumentParser) -> str:
+    try:
+        # Decode piped bytes independently of the terminal's locale.
+        stream = getattr(sys.stdin, "buffer", None)
+        return stream.read().decode("utf-8") if stream is not None else sys.stdin.read()
+    except (OSError, UnicodeError) as exc:
+        parser.error(f"could not read stdin as UTF-8: {exc}")
+
+
 def _bench() -> None:
     from . import measure, plots
 
@@ -79,24 +88,23 @@ def main(argv=None):
     original.add_argument("text", nargs="?", help="literal text, or '-' to read UTF-8 from stdin")
     original.add_argument("-f", "--file", type=Path, help="read the text from a UTF-8 file")
     comparison = p.add_mutually_exclusive_group()
-    comparison.add_argument("--vs", help="the same text in another language (e.g. English) to get the tax")
+    comparison.add_argument("--vs", help="the same text in another language (e.g. English) to get the tax, or '-' to read UTF-8 from stdin")
     comparison.add_argument("--vs-file", type=Path, help="read the comparison text from a UTF-8 file")
     p.add_argument("--json", action="store_true", help="print token counts as JSON")
     p.add_argument("-t", "--tokenizers", help="comma-separated names or fragments (default: all)")
     a = p.parse_args(argv)
+    if a.text == "-" and a.vs == "-":
+        p.error("both text and --vs cannot read from stdin")
     names = [resolve(q.strip()) for q in a.tokenizers.split(",")] if a.tokenizers else list(tokenizers.TOKENIZERS)
 
     text = a.text
     if a.file is not None:
         text = read_file(a.file, p)
     elif text == "-":
-        try:
-            # Decode piped bytes independently of the terminal's locale.
-            stream = getattr(sys.stdin, "buffer", None)
-            text = stream.read().decode("utf-8") if stream is not None else sys.stdin.read()
-        except (OSError, UnicodeError) as exc:
-            p.error(f"could not read stdin as UTF-8: {exc}")
+        text = read_stdin(p)
     vs = read_file(a.vs_file, p) if a.vs_file is not None else a.vs
+    if a.vs == "-":
+        vs = read_stdin(p)
 
     rows = count(text, vs, names)
     if a.json:

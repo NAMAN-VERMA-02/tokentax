@@ -48,6 +48,69 @@ def test_stdin_is_utf8_even_with_a_different_locale(monkeypatch, inputs):
     assert inputs == [text]
 
 
+@pytest.mark.parametrize("comparison", ["నమస్కారం\r\n", ""])
+def test_comparison_stdin_is_utf8(monkeypatch, inputs, comparison):
+    with TextIOWrapper(BytesIO(comparison.encode("utf-8")), encoding="cp1252") as stdin:
+        monkeypatch.setattr(cli.sys, "stdin", stdin)
+        cli.main(["hello", "--vs", "-", "-t", "gpt-4o"])
+    assert inputs == ["hello", comparison]
+
+
+def test_file_with_comparison_stdin(tmp_path, monkeypatch, inputs):
+    primary = tmp_path / "original.txt"
+    primary.write_bytes("hello\r\n".encode("utf-8"))
+    with TextIOWrapper(BytesIO(b"comparison"), encoding="utf-8") as stdin:
+        monkeypatch.setattr(cli.sys, "stdin", stdin)
+        cli.main(["--file", str(primary), "--vs", "-", "-t", "gpt-4o"])
+    assert inputs == ["hello\r\n", "comparison"]
+
+
+def test_primary_stdin_with_comparison_file(tmp_path, monkeypatch, inputs):
+    baseline = tmp_path / "comparison.txt"
+    baseline.write_bytes(b"comparison\r\n")
+    with TextIOWrapper(BytesIO(b"primary"), encoding="utf-8") as stdin:
+        monkeypatch.setattr(cli.sys, "stdin", stdin)
+        cli.main(["-", "--vs-file", str(baseline), "-t", "gpt-4o"])
+    assert inputs == ["primary", "comparison\r\n"]
+
+
+def test_both_inputs_cannot_use_stdin(monkeypatch, inputs, capsys):
+    def unexpected_read():
+        pytest.fail("stdin must not be read when both inputs request it")
+
+    stream = SimpleNamespace(read=unexpected_read)
+    monkeypatch.setattr(cli.sys, "stdin", SimpleNamespace(buffer=stream, read=unexpected_read))
+    with pytest.raises(SystemExit) as error:
+        cli.main(["-", "--vs", "-", "-t", "gpt-4o"])
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert "both" in captured.err and "stdin" in captured.err
+    assert captured.out == ""
+    assert inputs == []
+
+
+@pytest.mark.parametrize("args", [["-"], ["hello", "--vs", "-"]])
+def test_invalid_utf8_stdin_reports_the_source(monkeypatch, inputs, capsys, args):
+    with TextIOWrapper(BytesIO(b"\xff"), encoding="cp1252") as stdin:
+        monkeypatch.setattr(cli.sys, "stdin", stdin)
+        with pytest.raises(SystemExit) as error:
+            cli.main([*args, "-t", "gpt-4o"])
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert "could not read stdin as UTF-8" in captured.err
+    assert captured.out == ""
+    assert inputs == []
+
+
+def test_comparison_stdin_help(capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["--help"])
+    assert error.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "--vs VS" in help_text
+    assert "another language (e.g. English) to get the tax, or '-' to read UTF-8 from stdin" in help_text
+
+
 @pytest.mark.parametrize(
     "args",
     [
