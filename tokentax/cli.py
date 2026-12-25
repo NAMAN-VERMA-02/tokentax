@@ -33,7 +33,7 @@ def count(text: str, vs: str | None, names: list[str]) -> list[tuple[str, int, i
 def read_file(path: Path, parser: argparse.ArgumentParser) -> str:
     try:
         # Keep line endings intact because they can affect token counts.
-        with path.open(encoding="utf-8", newline="") as source:
+        with path.open(encoding="utf-8-sig", newline="") as source:
             return source.read()
     except (OSError, UnicodeError) as exc:
         parser.error(f"could not read {path} as UTF-8: {exc}")
@@ -43,7 +43,9 @@ def read_stdin(parser: argparse.ArgumentParser) -> str:
     try:
         # Decode piped bytes independently of the terminal's locale.
         stream = getattr(sys.stdin, "buffer", None)
-        return stream.read().decode("utf-8") if stream is not None else sys.stdin.read()
+        if stream is None:
+            return sys.stdin.read().removeprefix("\ufeff")
+        return stream.read().decode("utf-8-sig")
     except (OSError, UnicodeError) as exc:
         parser.error(f"could not read stdin as UTF-8: {exc}")
 

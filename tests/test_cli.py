@@ -1,4 +1,4 @@
-from io import BytesIO, TextIOWrapper
+from io import BytesIO, StringIO, TextIOWrapper
 from types import SimpleNamespace
 
 import pytest
@@ -38,6 +38,26 @@ def test_utf8_file_input_and_comparison(tmp_path, inputs):
     cli.main(["-f", str(primary), "--vs-file", str(baseline), "-t", "gpt-4o"])
 
     assert inputs == [text, translation]
+
+
+def test_files_ignore_only_the_leading_utf8_bom(tmp_path, inputs):
+    original = tmp_path / "original.txt"
+    baseline = tmp_path / "comparison.txt"
+    original.write_bytes("\ufeffhé\ufeffllo\r\n".encode())
+    baseline.write_bytes("\ufeffhello".encode())
+
+    cli.main(["--file", str(original), "--vs-file", str(baseline), "-t", "gpt-4o"])
+
+    assert inputs == ["hé\ufeffllo\r\n", "hello"]
+
+
+@pytest.mark.parametrize("text_only", [False, True])
+def test_stdin_ignores_only_one_leading_bom(monkeypatch, inputs, text_only):
+    text = "\ufeff\ufeffhello"
+    stdin = StringIO(text) if text_only else TextIOWrapper(BytesIO(text.encode()))
+    monkeypatch.setattr(cli.sys, "stdin", stdin)
+    cli.main(["-", "-t", "gpt-4o"])
+    assert inputs == ["\ufeffhello"]
 
 
 def test_stdin_is_utf8_even_with_a_different_locale(monkeypatch, inputs):
