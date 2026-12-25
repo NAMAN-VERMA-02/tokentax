@@ -1,5 +1,6 @@
 from io import BytesIO, StringIO, TextIOWrapper
 from types import SimpleNamespace
+import sys
 
 import pytest
 
@@ -167,3 +168,44 @@ def test_table_output(inputs, capsys, args, columns, values):
     header, row = capsys.readouterr().out.splitlines()
     assert header.split() == ["tokenizer", *columns]
     assert row.split() == [*cli.resolve("gpt-4o").split(), *values]
+
+
+
+def test_bench_help_does_not_start_benchmark(monkeypatch, capsys):
+    def unexpected_bench(_parser):
+        pytest.fail("bench --help must not start the benchmark")
+
+    monkeypatch.setattr(cli, "_bench", unexpected_bench)
+    with pytest.raises(SystemExit) as error:
+        cli.main(["bench", "--help"])
+
+    assert error.value.code == 0
+    assert "usage: tokentax bench" in capsys.readouterr().out.lower()
+
+
+def test_bench_rejects_unknown_options(monkeypatch, capsys):
+    def unexpected_bench(_parser):
+        pytest.fail("invalid bench options must not start the benchmark")
+
+    monkeypatch.setattr(cli, "_bench", unexpected_bench)
+    with pytest.raises(SystemExit) as error:
+        cli.main(["bench", "--unknown-option"])
+
+    assert error.value.code == 2
+    assert "unrecognized arguments: --unknown-option" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("dependency", ["matplotlib", "pandas"])
+def test_bench_reports_missing_optional_dependencies(monkeypatch, capsys, dependency):
+    package = sys.modules["tokentax"]
+    monkeypatch.delitem(sys.modules, "tokentax.plots", raising=False)
+    monkeypatch.delattr(package, "plots", raising=False)
+    monkeypatch.setitem(sys.modules, dependency, None)
+
+    with pytest.raises(SystemExit) as error:
+        cli.main(["bench"])
+
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert "benchmark dependencies are missing" in captured.err
+    assert "trailtax[bench]" in captured.err

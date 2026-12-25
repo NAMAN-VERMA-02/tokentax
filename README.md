@@ -57,7 +57,14 @@ mBERT                6     4  1.50x
 
 Use `-t sarvam,gpt-4o` to pick tokenizers by any unique part of their name. Add `--json` to get an array with one object per tokenizer. Without `--vs`, both `vs_tokens` and `tax` are `null`. A zero-token comparison also gives a `null` tax.
 
-`tokentax bench` reruns the full study and redraws the charts. Only tokenizer files are downloaded (a few MB each), never model weights, so it runs on any laptop CPU in a couple of minutes.
+`tokentax bench` reruns the full study and redraws the charts. It needs the optional `bench` dependencies (`pandas` and `matplotlib`), which are not installed by the basic command above. Install the benchmark extra and run it with:
+
+```bash
+python -m pip install "trailtax[bench] @ git+https://github.com/NAMAN-VERMA-02/tokentax"
+tokentax bench
+```
+
+The run downloads tokenizer files (a few MB each), never model weights, and works on a laptop CPU.
 
 For longer text, read from UTF-8 files or pipe UTF-8 text to stdin:
 

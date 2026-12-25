@@ -292,7 +292,10 @@ footer p { margin: 0 0 8px; }
         <p>Install the package and compare any sentence with its English version:</p>
         <pre>pip install git+https://github.com/NAMAN-VERMA-02/tokentax
 tokentax "मेरा नाम नमन है" --vs "my name is naman"</pre>
-        <p style="margin-top:14px"><code>tokentax bench</code> reruns this whole study in about two minutes on a laptop CPU. To add a tokenizer or a language, add one line to the registry and open a PR.</p>
+        <p style="margin-top:14px"><code>tokentax bench</code> reruns this whole study and redraws the charts. It needs the optional <code>bench</code> dependencies, which are not installed by the basic command above. The run works on a laptop CPU:</p>
+        <pre>python -m pip install "trailtax[bench] @ git+https://github.com/NAMAN-VERMA-02/tokentax"
+tokentax bench</pre>
+        <p>To add a tokenizer or a language, add one line to the registry and open a PR.</p>
       </div>
       <div>
         <h3>Bytes, before any tokenizer</h3>

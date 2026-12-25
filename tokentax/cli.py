@@ -11,6 +11,10 @@ from tempfile import TemporaryDirectory
 
 from . import tokenizers
 
+BENCH_INSTALL_COMMAND = (
+    'python -m pip install "trailtax[bench] @ git+https://github.com/NAMAN-VERMA-02/tokentax"'
+)
+
 
 def resolve(query: str) -> str:
     """Exact name, or a unique case-insensitive substring of one ("sarvam" -> "Sarvam-1")."""
@@ -50,8 +54,16 @@ def read_stdin(parser: argparse.ArgumentParser) -> str:
         parser.error(f"could not read stdin as UTF-8: {exc}")
 
 
-def _bench() -> None:
-    from . import measure, plots
+def _bench(parser: argparse.ArgumentParser) -> None:
+    try:
+        from . import measure, plots
+    except ModuleNotFoundError as exc:
+        if exc.name in {"matplotlib", "numpy", "pandas"}:
+            parser.error(
+                "benchmark dependencies are missing; install them with: "
+                f"{BENCH_INSTALL_COMMAND}"
+            )
+        raise
 
     csv = Path("results/results.csv")
     artifacts = (
@@ -82,7 +94,13 @@ def _bench() -> None:
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["bench"]:
-        _bench()
+        bench_parser = argparse.ArgumentParser(
+            prog="tokentax bench",
+            description="Rerun the full FLORES-200 study and redraw its charts.",
+            epilog=f"Install benchmark dependencies with: {BENCH_INSTALL_COMMAND}",
+        )
+        bench_parser.parse_args(argv[1:])
+        _bench(bench_parser)
         return
 
     p = argparse.ArgumentParser(prog="tokentax", description="Count tokens for your text across LLM tokenizers.")
