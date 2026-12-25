@@ -18,7 +18,7 @@ classifiers = [
 ]
 dependencies = [
     "tiktoken>=0.7",
-    "tokenizers>=0.19",
+    "tokenizers>=0.19,<1",  # 1.0 removed get_vocab_size, token_to_id and encode
     "indic-transliteration>=2.3",
 ]
 
