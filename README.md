@@ -93,7 +93,7 @@ results/results.csv ──► heatmap.png, by_tokenizer.png, docs/results.json (
 Why each choice:
 
 - **Ratio of totals.** A mean of per-sentence ratios lets a few very short sentences dominate the average. Summing tokens first gives the cost of the whole text.
-- **Byte premium as a control.** Devanagari, Tamil and other Brahmic scripts take 3 UTF-8 bytes per character, so Indian languages cost about 2.5–3.2× English in bytes before any tokenizer sees them. A byte-level tokenizer that learned nothing about a script lands near that number. A tax far *above* it (GPT-4 on Odia: 12.4× tax vs 2.74× bytes) means the tokenizer is splitting characters into byte pieces.
+- **Byte premium as a control.** Devanagari, Tamil and other Brahmic scripts take 3 UTF-8 bytes per script code point, so Indian languages cost about 2.5–3.2× English in bytes before any tokenizer sees them. For one token per target-language byte, the baseline tax is `byte_premium × English UTF-8 bytes per token`. Assuming one byte per English character, the GPT-4 values in the CSV give Odia an approximate baseline of `2.7363 × 4.855 ≈ 13.28×`, compared with 12.4× measured.
 - **`[UNK]` rate.** Without it, a tokenizer that maps unknown scripts to a single `[UNK]` looks like the cheapest one.
 
 The code is about 360 lines in five files: [`data.py`](tokentax/data.py), [`tokenizers.py`](tokentax/tokenizers.py), [`measure.py`](tokentax/measure.py), [`plots.py`](tokentax/plots.py) and [`cli.py`](tokentax/cli.py).
