@@ -15,7 +15,7 @@ from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
 INDIC = ["Hindi", "Bengali", "Marathi", "Gujarati", "Punjabi", "Odia",
          "Assamese", "Tamil", "Telugu", "Kannada", "Malayalam", "Urdu",
-        "Nepali", "Sindhi", "Kashmiri (Arab)", "Kashmiri (Devanagari)"]
+         "Nepali", "Sindhi", "Kashmiri (Arab)", "Kashmiri (Devanagari)"]
 LOSSY = 0.05  # unk_rate above this: the tokenizer dropped text, so the tax is not comparable
 
 SURFACE, INK, INK2 = "#fcfcfb", "#0b0b0b", "#52514e"

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tokentax · the token tax on Indian languages</title>
-<meta name="description" content="One sentence, drawn one dot per token: how many more tokens Hindi, Tamil, Odia and 12 other languages cost than English, across 10 LLM tokenizers.">
+<meta name="description" content="One sentence, drawn one dot per token: how many more tokens Hindi, Tamil, Odia and 16 other languages cost than English, across 10 LLM tokenizers.">
 <meta name="theme-color" content="#0e1130">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -236,8 +236,8 @@ footer p { margin: 0 0 8px; }
   </article>
 
   <article class="chapter" aria-labelledby="f2">
-    <h2 id="f2">Llama 3 learned Devanagari, and only Devanagari</h2>
-    <p>Llama 3 kept GPT-4's vocabulary and added 28,000 tokens. Hindi fell from <b data-n="GPT-4 (cl100k)|Hindi|tax"></b> to <b data-n="Llama 3|Hindi|tax"></b>, and Marathi, written in the same script, from <b data-n="GPT-4 (cl100k)|Marathi|tax"></b> to <b data-n="Llama 3|Marathi|tax"></b>. Tamil stayed at <b data-n="Llama 3|Tamil|tax"></b>, Telugu at <b data-n="Llama 3|Telugu|tax"></b> and Kannada at <b data-n="Llama 3|Kannada|tax"></b>, exactly where GPT-4 left them.</p>
+    <h2 id="f2">Llama 3 helped two scripts, and no other Indian language</h2>
+    <p>Llama 3 kept GPT-4's vocabulary and added 28,000 tokens. Hindi fell from <b data-n="GPT-4 (cl100k)|Hindi|tax"></b> to <b data-n="Llama 3|Hindi|tax"></b>, and so did the others in Devanagari: Marathi went from <b data-n="GPT-4 (cl100k)|Marathi|tax"></b> to <b data-n="Llama 3|Marathi|tax"></b>, Nepali from <b data-n="GPT-4 (cl100k)|Nepali|tax"></b> to <b data-n="Llama 3|Nepali|tax"></b>. In Arabic script, Urdu dropped from <b data-n="GPT-4 (cl100k)|Urdu|tax"></b> to <b data-n="Llama 3|Urdu|tax"></b> and Sindhi from <b data-n="GPT-4 (cl100k)|Sindhi|tax"></b> to <b data-n="Llama 3|Sindhi|tax"></b>. Tamil stayed at <b data-n="Llama 3|Tamil|tax"></b>, Telugu at <b data-n="Llama 3|Telugu|tax"></b> and Kannada at <b data-n="Llama 3|Kannada|tax"></b>, exactly where GPT-4 left them.</p>
     <figure><div class="mini" data-mini='[["Hindi, GPT-4","GPT-4 (cl100k)","Hindi"],["Hindi, Llama 3","Llama 3","Hindi"],["Tamil, GPT-4","GPT-4 (cl100k)","Tamil"],["Tamil, Llama 3","Llama 3","Tamil"]]'></div>
       <figcaption>Same sentence. The Hindi row shrinks and the Tamil row does not move at all.</figcaption></figure>
   </article>
