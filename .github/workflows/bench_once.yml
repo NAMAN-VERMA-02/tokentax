@@ -18,8 +18,8 @@ jobs:
       - run: tokentax bench
       - run: python -m pytest -q
       - run: cat results/results.csv
-      - run: python -c "import pandas as pd; df=pd.read_csv('results/results.csv'); print(df.groupby('language')['tax'].median().sort_values(ascending=False).to_string())"
-      - run: python -c "import pandas as pd; from tokentax.plots import indic_mean; from tokentax.tokenizers import get; df=pd.read_csv('results/results.csv'); means=indic_mean(df); rows=[(name, get(name).vocab_size, means[name]) for name in means.index]; print(rows); s=pd.DataFrame(rows, columns=['tokenizer','vocab','indic_mean']); print('pearson', s.vocab.corr(s.indic_mean)); print('spearman', s.vocab.corr(s.indic_mean, method='spearman'))"
+      - run: python -c "import pandas as pd; df=pd.read_csv('results/results.csv'); print(df.groupby('language')['tax'].median().sort_values(ascending=False).to_string()); print(df.sort_values('tax', ascending=False).head(10).to_string())"
+      - run: python -c "import pandas as pd; from tokentax.plots import indic_mean, common_indic_mean; from tokentax.tokenizers import get; df=pd.read_csv('results/results.csv'); means=indic_mean(df); print(common_indic_mean(df)); rows=[(name, get(name).vocab_size, means[name]) for name in means.index]; print(rows); s=pd.DataFrame(rows, columns=['tokenizer','vocab','indic_mean']); print('pearson', s.vocab.corr(s.indic_mean))"
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
