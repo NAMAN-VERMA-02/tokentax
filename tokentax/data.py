@@ -24,6 +24,10 @@ LANGUAGES = {
     "Kannada": "kan_Knda",
     "Malayalam": "mal_Mlym",
     "Urdu": "urd_Arab",
+    "Nepali": "npi_Deva",
+    "Sindhi": "snd_Arab",
+    "Kashmiri (Arab)": "kas_Arab",
+    "Kashmiri (Devanagari)": "kas_Deva",
     "French": "fra_Latn",
     "Chinese": "zho_Hans",
 }
