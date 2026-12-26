@@ -1,0 +1,29 @@
+name: bench once
+on:
+  push:
+    branches: [add_nepali_sindhi_kashmiri]
+permissions:
+  contents: write
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: add_nepali_sindhi_kashmiri
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[bench,dev]"
+      - run: tokentax bench
+      - run: python -m pytest -q
+      - run: cat results/results.csv
+      - run: python -c "import pandas as pd; df=pd.read_csv('results/results.csv'); print(df.groupby('language')['tax'].median().sort_values(ascending=False).to_string())"
+      - run: python -c "import pandas as pd; from tokentax.plots import indic_mean; from tokentax.tokenizers import TOKENIZERS, get; df=pd.read_csv('results/results.csv'); rows=[(name, get(name).vocab_size, indic_mean(df, name)[0], indic_mean(df, name)[1]) for name in TOKENIZERS if name in set(df.tokenizer)]; print(rows); s=pd.DataFrame(rows, columns=['tokenizer','vocab','indic_mean','n']); print('pearson', s.vocab.corr(s.indic_mean)); print('spearman', s.vocab.corr(s.indic_mean, method='spearman'))"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results docs/results.json
+          git rm .github/workflows/bench_once.yml
+          git commit -m "Update benchmark results [skip ci]"
+          git push
